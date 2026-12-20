@@ -561,7 +561,7 @@ function route(){
   main.innerHTML=html;
   const navKey=key==="medilink"?"solutions":key;
   nav.querySelectorAll("a:not(.btn)").forEach(a=>{if(a.getAttribute("href")==="#"+navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  nav.classList.remove("open");menu.setAttribute("aria-expanded","false");
+  nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");
   window.scrollTo({top:0});main.focus({preventScroll:true});
   if(h==="news")renderNews();
   main.querySelectorAll(".intro-section h2,.showcase-heading h2,.story-copy h2,.how-heading h2,.vision-inner h2,.approach h2,.audience-heading h2,.faq-intro h2,.closing h2,.show-card,.story-image,.audience-grid article").forEach(el=>el.classList.add("scroll-reveal"));
@@ -634,8 +634,9 @@ function bindForms(){
   });
 }
 
-menu.addEventListener("click",()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(o))});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.focus()}});
+menu.addEventListener("click",()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(o));menu.setAttribute("aria-label",o?"Close menu":"Open menu")});
+nav.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===(location.hash||"#home")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.focus()}});
 const soc=document.getElementById("social");soc.innerHTML=CONFIG.social.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="display:inline-block;margin-right:14px">${esc(s.name)}</a>`).join("");
 if(CONFIG.analyticsId){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(CONFIG.analyticsId);document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",CONFIG.analyticsId)}
 window.addEventListener("hashchange",route);

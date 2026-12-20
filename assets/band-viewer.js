@@ -15,7 +15,7 @@
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-      camera.position.set(0, 1.7, 8.3); camera.lookAt(0, 0, 0);
+      camera.position.set(0, 1.4, 6.4); camera.lookAt(0, 0, 0);
       scene.add(new THREE.HemisphereLight(0xffffff, 0x869990, 2.15));
       const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(-3, 6, 5); scene.add(key);
       const fill = new THREE.DirectionalLight(0xc8dbd7, 1.2); fill.position.set(4, -1, -3); scene.add(fill);
