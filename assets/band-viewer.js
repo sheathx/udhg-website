@@ -8,7 +8,7 @@
     let renderer;
     try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(_){fallback.hidden=false;canvas.hidden=true;return}
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
     const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);
     camera.position.set(0,2.4,6.9);camera.lookAt(0,0,0);
     // A studio environment gives the steel real reflections instead of a flat grey fill.
@@ -29,7 +29,7 @@
     const bump=new THREE.CanvasTexture(grain);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(5,1);
     const silicone=new THREE.MeshPhysicalMaterial({color:0xf1f2ef,roughness:.78,metalness:0,bumpMap:bump,bumpScale:.012,side:THREE.DoubleSide});
     const edgeMat=new THREE.MeshStandardMaterial({color:0xe2e5e1,roughness:.72,side:THREE.DoubleSide});
-    const metal=new THREE.MeshPhysicalMaterial({color:0xe9eeed,metalness:.92,roughness:.24,envMapIntensity:1.55,side:THREE.DoubleSide});
+    const metal=new THREE.MeshPhysicalMaterial({color:0xa9b4b5,metalness:.92,roughness:.24,envMapIntensity:1.05,side:THREE.DoubleSide});
     const recess=new THREE.MeshStandardMaterial({color:0x889593,roughness:.75});
     function point(a,y,r=1){return new THREE.Vector3(rx*r*Math.sin(a),y,rz*r*Math.cos(a))}
     // Full strap is a solid elliptical band; holes and overlapping strap are modeled separately.
@@ -72,7 +72,7 @@
     function rotate(dx,dy=0){product.rotation.y+=dx;product.rotation.x=Math.max(-1.2,Math.min(1.2,product.rotation.x+dy));draw()}
     canvas.addEventListener('keydown',e=>{const d={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]};if(d[e.key]){e.preventDefault();rotate(...d[e.key])}});
     host.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotate(Number(b.dataset.rotate))));
-    host.querySelectorAll('[data-band-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.bandView==='inside')product.rotation.set(-1.05,2.9,0);else product.rotation.set(-.12,Number(b.dataset.bandView),-.055);draw()}));
+    host.querySelectorAll('[data-band-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.bandView==='inside'){product.rotation.set(-1.05,2.9,0);camera.zoom=1.22}else{product.rotation.set(-.12,Number(b.dataset.bandView),-.055);camera.zoom=1}camera.updateProjectionMatrix();draw()}));
     viewers.push(()=>{observer.disconnect();scene.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose()});[env,bump,frontArt,backArt].forEach(t=>t.dispose());envTarget.dispose();pmrem.dispose();renderer.dispose()});
   });
 })();
