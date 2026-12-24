@@ -1,6 +1,5 @@
-# UDHGC corporate website
+# NOTES
 
-This is a static website. Each page is an HTML file in the repository root:
 
 - `index.html` — home
 - `about.html`, `solutions.html`, `medilink.html` — company and product pages
@@ -8,7 +7,7 @@ This is a static website. Each page is an HTML file in the repository root:
 - `news.html`, `article.html` — news listing and an article template
 - `privacy.html`, `terms.html` — legal pages
 
-Edit a page's HTML file to change its content. The shared header and footer appear in each file, so update each page when changing navigation or footer content. The article template loads article text from `content/news.json` using the `slug` URL parameter.
+ The shared header and footer appear in each file, so update each page when changing navigation or footer content. The article template loads article text from `content/news.json` using the `slug` URL parameter.
 
 - `stylesheet/site.css` contains the shared styles and responsive layouts.
 - `scripts/site-data.js` contains site settings and news helpers; `scripts/site.js` handles forms, news, navigation, and animation.
@@ -17,7 +16,7 @@ Edit a page's HTML file to change its content. The shared header and footer appe
 
 Serve the directory with a static HTTP server when testing so the news feed can load, for example `python3 -m http.server`.
 
-## Before going live
+## Config Stuff for later
 1. **Forms**: configure `formEndpoint` and, if required, `formAccessKey` in `scripts/site-data.js`. Until a service is set up, the form tells visitors their message was not sent and provides contact details.
 2. **Analytics and social links**: set `CONFIG.analyticsId` and `CONFIG.social` in `scripts/site-data.js`.
 3. **Privacy Policy and Terms**: drafts; have Jamaican counsel/board review them.
