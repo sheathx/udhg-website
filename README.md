@@ -1,22 +1,25 @@
 # UDHGC corporate website
 
-Static site: `index.html` contains the shared shell. The site uses hash routes and needs no build step.
+This is a static website. Each page is an HTML file in the repository root:
 
-- `assets/site.css`: shared styles and responsive layouts.
-- `assets/site-data.js`: configuration, content, and reusable markup.
-- `assets/pages.js`: page templates for each route.
-- `assets/site.js`: navigation, forms, animations, and startup.
-- `assets/table-labels.js`: accessible labels for responsive tables.
-- `content/news.json`: News & Insights articles; `assets/` also contains images and the product viewer.
+- `index.html` — home
+- `about.html`, `solutions.html`, `medilink.html` — company and product pages
+- `technology.html`, `partnerships.html`, `contact.html` — technology, partners, and enquiries
+- `news.html`, `article.html` — news listing and an article template
+- `privacy.html`, `terms.html` — legal pages
 
-The scripts in `index.html` must stay in their existing order because the page templates and runtime use the shared content definitions. Serve the directory with a static HTTP server when testing, so the news feed can be loaded.
+Edit a page's HTML file to change its content. The shared header and footer appear in each file, so update each page when changing navigation or footer content. The article template loads article text from `content/news.json` using the `slug` URL parameter.
+
+- `stylesheet/site.css` contains the shared styles and responsive layouts.
+- `scripts/site-data.js` contains site settings and news helpers; `scripts/site.js` handles forms, news, navigation, and animation.
+- `scripts/band-viewer.js` and `scripts/three.min.js` power the product viewer. `scripts/table-labels.js` labels responsive tables and `scripts/legacy-links.js` redirects old hash links.
+- `assets/` holds images and video. `content/news.json` holds the news articles.
+
+Serve the directory with a static HTTP server when testing so the news feed can load, for example `python3 -m http.server`.
 
 ## Before going live
-1. **Forms**: create a free form-to-email key (e.g. Web3Forms with chad.crooks@medilinkja.com/set corp mail), then in `assets/site-data.js`, `CONFIG`:
-   `formEndpoint: "https://api.web3forms.com/submit"`, `formAccessKey: "<your key>"`.
-   Until this is set, forms tell the visitor plainly that the message was NOT sent and show the email and phone instead.
-2. **Analytics**: put the GA4 measurement ID in `CONFIG.analyticsId`.
-3. **Social links**: add LinkedIn etc. to `CONFIG.social`.
-4. **Privacy Policy and Terms**: drafts; have Jamaican counsel/board review them.
-5. **News**: to publish an article, add an object to `content/news.json` (slug, title, date YYYY-MM-DD, category, image, imageAlt, summary, body paragraphs).
-6. **New products**: add an entry to the `SOLUTIONS` array in `assets/site-data.js`.
+1. **Forms**: configure `formEndpoint` and, if required, `formAccessKey` in `scripts/site-data.js`. Until a service is set up, the form tells visitors their message was not sent and provides contact details.
+2. **Analytics and social links**: set `CONFIG.analyticsId` and `CONFIG.social` in `scripts/site-data.js`.
+3. **Privacy Policy and Terms**: drafts; have Jamaican counsel/board review them.
+4. **News**: add an object to `content/news.json` with a slug, title, date (YYYY-MM-DD), category, image, imageAlt, summary and body paragraphs.
+5. **Products**: update `solutions.html` and, where appropriate, `medilink.html`.

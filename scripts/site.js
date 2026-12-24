@@ -1,27 +1,6 @@
-// Route metadata, navigation, animation, forms, and startup.
-const META={home:["Unified Digital Health Group | Digital Health Technology, Jamaica","Jamaican digital health technology company developing secure, patient-centred solutions, including MediLink."],about:["About Us | Unified Digital Health Group","Background, mission, vision, values and leadership of Unified Digital Health Group Company Limited."],solutions:["Our Solutions | Unified Digital Health Group","Digital health solutions from UDHGC, led by MediLink: NFC medical ID, health records app and provider dashboard."],medilink:["MediLink | Unified Digital Health Group","MediLink combines an NFC medical ID band with a patient-controlled health record and a provider dashboard."],technology:["Technology & Security | Unified Digital Health Group","Encryption, access control, audit logging and patient consent in MediLink, and our compliance roadmap."],partnerships:["Partnerships | Unified Digital Health Group","Partner with UDHGC: hospitals, clinics, labs, pharmacies, insurers, employers, government and investors."],news:["News & Insights | Unified Digital Health Group","Company announcements, MediLink updates and healthcare technology insights."],contact:["Contact Us | Unified Digital Health Group","Contact Unified Digital Health Group: +1 (876) 547-8877, chad.crooks@medilinkja.com."],privacy:["Privacy Policy | Unified Digital Health Group",""],terms:["Terms and Conditions | Unified Digital Health Group",""]};
-
+// Shared behavior for the standalone HTML pages.
 const main=document.getElementById("main"),nav=document.getElementById("nav"),menu=document.getElementById("menu");
 let io;
-// Render the selected hash route and rebind page-specific interactions.
-function route(event){
-  const h=(location.hash||"#home").slice(1)||"home";
-  document.body.dataset.page=h.startsWith("article-")?"article":h;
-  let html,key=h;
-  if(h.startsWith("article-")){html=P.article(h.slice(8));key="news";const a=NEWS.find(x=>x.slug===h.slice(8));document.title=a?a.title+" | UDHGC":"Unified Digital Health Group";}
-  else if(P[h]&&!["article","notfound"].includes(h)){html=P[h]();const m=META[h];document.title=m[0];if(m[1])document.querySelector('meta[name=description]').setAttribute("content",m[1]);}
-  else {html=P.notfound();key="";}
-  if(window.destroyBandViews)window.destroyBandViews();
-  main.innerHTML=html;
-  const navKey=key==="medilink"?"solutions":key;
-  nav.querySelectorAll("a:not(.btn)").forEach(a=>{if(a.getAttribute("href")==="#"+navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");
-  if(event && event.type==="hashchange")main.focus({preventScroll:true});
-  window.scrollTo(0,0);
-  if(h==="news")renderNews();
-  main.querySelectorAll(".intro-section h2,.showcase-heading h2,.story-copy h2,.how-heading h2,.vision-inner h2,.approach h2,.audience-heading h2,.faq-intro h2,.closing h2,.show-card,.story-image,.audience-grid article").forEach(el=>el.classList.add("scroll-reveal"));
-  bindForms();bindCopy();bindMotion();prepareMotion();observe();if(window.initBandViews)window.initBandViews();
-}
 // Pause the hero video after its introductory sequence, respecting reduced motion.
 function bindMotion(){const video=document.querySelector(".hero-video");if(!video)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){video.pause();return}video.addEventListener("timeupdate",()=>{if(video.currentTime>=4.8)video.pause()})}
 // Prepare headings and images for entrance animations.
@@ -110,12 +89,34 @@ function bindForms(){
 
 // Keep the mobile menu and its accessibility attributes in sync.
 menu.addEventListener("click",()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(o));menu.setAttribute("aria-label",o?"Close menu":"Open menu")});
-nav.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===(location.hash||"#home")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.focus()}});
 // Render configured social links and optionally load analytics.
 const soc=document.getElementById("social");soc.innerHTML=CONFIG.social.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener" style="display:inline-block;margin-right:14px">${esc(s.name)}</a>`).join("");
 if(CONFIG.analyticsId){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(CONFIG.analyticsId);document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",CONFIG.analyticsId)}
-// Load news, initialize the current route, and respond to navigation.
-window.addEventListener("hashchange",route);
-fetch("content/news.json").then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{NEWS=(Array.isArray(d)?d:[]).sort((a,b)=>b.date.localeCompare(a.date));const h=location.hash.slice(1);if(h==="news"||h.startsWith("article-"))route()});
-route();
+// Fill the article page from the news feed; other page content stays in HTML.
+function renderArticle(){
+  const slug=new URLSearchParams(location.search).get("slug");
+  const a=NEWS.find(item=>item.slug===slug);
+  if(!a){document.getElementById("article-title").textContent="Article not found";document.querySelector(".post").hidden=true;return}
+  document.title=a.title+" | UDHGC";
+  document.getElementById("article-title").textContent=a.title;
+  document.getElementById("article-category").textContent=a.category;
+  const date=document.getElementById("article-date");date.dateTime=a.date;date.textContent=fmtDate(a.date);
+  const image=document.getElementById("article-image");
+  if(a.image){const img=document.createElement("img");img.src=a.image;img.alt=a.imageAlt||"";image.appendChild(img)}else image.innerHTML=COVER(a.category);
+  const body=document.getElementById("article-body");a.body.forEach(text=>{const p=document.createElement("p");p.textContent=text;body.appendChild(p)});
+  const url=encodeURIComponent(location.href),title=encodeURIComponent(a.title);
+  document.getElementById("share-linkedin").href="https://www.linkedin.com/sharing/share-offsite/?url="+url;
+  document.getElementById("share-x").href="https://twitter.com/intent/tweet?url="+url+"&text="+title;
+  document.getElementById("share-facebook").href="https://www.facebook.com/sharer/sharer.php?u="+url;
+  document.getElementById("share-whatsapp").href="https://wa.me/?text="+title+"%20"+url;
+  const more=NEWS.filter(item=>item.slug!==slug).slice(0,3);
+  if(more.length){document.getElementById("article-related").hidden=false;document.getElementById("article-related-grid").innerHTML=more.map(newsCard).join("")}
+  bindCopy();observe();
+}
+// Initialize effects and load news only where needed.
+main.querySelectorAll(".intro-section h2,.showcase-heading h2,.story-copy h2,.how-heading h2,.vision-inner h2,.approach h2,.audience-heading h2,.faq-intro h2,.closing h2,.show-card,.story-image,.audience-grid article").forEach(el=>el.classList.add("scroll-reveal"));
+bindForms();bindMotion();prepareMotion();observe();if(window.initBandViews)window.initBandViews();
+if(document.body.dataset.page==="news"||document.body.dataset.page==="article"){
+ fetch("content/news.json").then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{NEWS=(Array.isArray(d)?d:[]).sort((a,b)=>b.date.localeCompare(a.date));if(document.body.dataset.page==="news")renderNews();else renderArticle()});
+}
