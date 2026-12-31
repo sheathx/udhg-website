@@ -17,7 +17,7 @@
 Serve the directory with a static HTTP server when testing so the news feed can load, for example `python3 -m http.server`.
 
 ## Config Stuff for later
-1. **Forms**: configure `formEndpoint` and, if required, `formAccessKey` in `scripts/site-data.js`. Until a service is set up, the form tells visitors their message was not sent and provides contact details.
+1. **Forms**: create a Web3Forms access key for `inquiry@udhgc.com` and set `formAccessKey` in `scripts/site-data.js`. Both forms send to the email associated with that key. Until the key is set, visitors are told their message was not sent and are given the enquiry email and phone number.
 2. **Analytics and social links**: set `CONFIG.analyticsId` and `CONFIG.social` in `scripts/site-data.js`.
 3. **Privacy Policy and Terms**: drafts; have Jamaican counsel/board review them.
 4. **News**: add an object to `content/news.json` with a slug, title, date (YYYY-MM-DD), category, image, imageAlt, summary and body paragraphs.

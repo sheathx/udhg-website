@@ -36,10 +36,6 @@ function renderNews(){
 function bindCopy(){const b=document.getElementById("copylink");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent="Link copied"}catch(e){b.textContent="Copy failed: use the address bar"}}}
 
 /* ---------- Forms: validate, then deliver for real (endpoint → artifact database), never a fake success ---------- */
-let dbP=null;
-// Use the hosted preview database only when it is available.
-function getDb(){if(!dbP){dbP=(window.claude&&typeof claude.use==="function")?Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null):Promise.resolve(null)}return dbP}
-setTimeout(()=>{getDb()},0);
 // Validate required fields and expose errors to assistive technology.
 function validate(form){
   let ok=true;
@@ -53,17 +49,13 @@ function validate(form){
   });
   return ok;
 }
-// Send an enquiry to the configured endpoint or hosted preview database.
+// Send enquiries only after Web3Forms confirms the configured inbox key.
 async function deliver(kind,data){
-  if(CONFIG.formEndpoint){
-    const body={...data,subject:`${kind}: ${data.subject||data.organisation||data.name}`,from_name:"UDHGC website"};
-    if(CONFIG.formAccessKey)body.access_key=CONFIG.formAccessKey;
-    const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error("The form service returned "+r.status);return "email";
-  }
-  const db=await getDb();
-  if(db){const id=new Date().toISOString().replace(/[:.]/g,"-")+"-"+Math.random().toString(36).slice(2,8);await db.doc("enquiries/"+id).set({kind,...data,submittedAt:new Date().toISOString()});return "db"}
-  throw new Error("NO_BACKEND");
+  if(!CONFIG.formAccessKey)throw new Error("NO_BACKEND");
+  const body={...data,subject:`${kind}: ${data.subject||data.organisation||data.name}`,from_name:"UDHGC website",access_key:CONFIG.formAccessKey};
+  const response=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result||result.success!==true)throw new Error("The form service could not accept the message");
 }
 // Attach validation, submission, and error recovery to rendered forms.
 function bindForms(){

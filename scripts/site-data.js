@@ -1,13 +1,12 @@
 // Shared settings and news helpers. Page content lives in the root HTML files.
 /* ======== SITE CONFIGURATION: edit before deployment ======== */
 const CONFIG={
-  // Form delivery. Option A: a form-to-email service (e.g. Web3Forms or Formspree). Paste its endpoint (and access key if required).
-  formEndpoint:"",            // e.g. "https://api.web3forms.com/submit" or "https://formspree.io/f/xxxxxxx"
-  formAccessKey:"",           // Web3Forms access key; leave blank for Formspree
-  // Option B (used automatically when no endpoint is set): the Claude artifact database, for this hosted preview.
+  // Web3Forms sends submissions to the inbox associated with this public access key.
+  formEndpoint:"https://api.web3forms.com/submit",
+  formAccessKey:"",           // Paste the key created for inquiry@udhgc.com.
   analyticsId:"",             // Google Analytics 4 measurement ID, e.g. "G-XXXXXXX"
   social:[ /* {name:"LinkedIn",url:"https://www.linkedin.com/company/..."} */ ],
-  email:"chad.crooks@medilinkja.com", phone:"+1 (876) 547-8877", tel:"+18765478877"
+  email:"inquiry@udhgc.com", phone:"+1 (876) 547-8877", tel:"+18765478877"
 };
 /* ============================================================ */
 
