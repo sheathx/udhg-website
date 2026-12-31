@@ -3,7 +3,7 @@
 const CONFIG={
   // Web3Forms sends submissions to the inbox associated with this public access key.
   formEndpoint:"https://api.web3forms.com/submit",
-  formAccessKey:"",           // Paste the key created for inquiry@udhgc.com.
+  formAccessKey:"a9af9a89-598b-42b4-84c6-b8ee00f30798", // Public key associated with inquiry@udhgc.com.
   analyticsId:"",             // Google Analytics 4 measurement ID, e.g. "G-XXXXXXX"
   social:[ /* {name:"LinkedIn",url:"https://www.linkedin.com/company/..."} */ ],
   email:"inquiry@udhgc.com", phone:"+1 (876) 547-8877", tel:"+18765478877"
